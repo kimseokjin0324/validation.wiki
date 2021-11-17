@@ -30,7 +30,9 @@ Bean Validation을 사용하려면 다음 의존관계를 추가해야한다.
 implementation 'org.springframework.boot:spring-boot-starter-validation'  
 #### Jakarta Bean Validation
 `jakarta.validation-api` : Bean Validation 인터페이스  
-hibernate-validator 구현체  
+hibernate-validator 구현체
+### 테스트 코드작성
+#### Item-Bean Validation 애노테이션 적용  
 #### 검증 애노테이션
 * @NotBlank: 빈값+공백만 있는 경우를 허용하지 않는다.
 * @NotNull: null을 허용하지 않는다.
@@ -45,4 +47,15 @@ hibernate-validator 구현체
 org.hibernate.validator 로 시작하면 하이버네이트 validator 구현체를 사용할 때만 제공되는 검증
 기능이다. 실무에서 대부분 하이버네이트 validator를 사용하므로 자유롭게 사용해도 된다.
 
+### BeanValidationTest - Bean Validation 테스트 코드 작성
+#### 검증기 생성
+다음 코드와 같이 검증기를 생성한다. 이후 스프링과 통합하면 이런 코드를 작성하지 X, 이정도 사용하는 구나 참고하기  
+> ValidatorFactory factory = Validation.buildDefaultValidatorFactory();  
+> Validator validator = factory.getValidator();
 
+#### 검증 실행 
+검증 대상(item)을 직접 검증기에 넣고 그결과를 받는다. Set에는 ConstraintVilation이라는 검증 오류가 담긴다. 따라서 결과가 비어있으면 검증 오류가 없는 것이다.  
+> Set<ConstraintViolation<Item>> violations = validator.validate(item);
+#### 정리 
+이렇게 빈 검증기(Bean Valdiation)을 직접 사용하는 방법을 실습  
+스프링은 이미 개발자를 위한 빈 검증기를 스프링에 완전히 통합해둠ㅎ 
