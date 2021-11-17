@@ -60,4 +60,33 @@ org.hibernate.validator 로 시작하면 하이버네이트 validator 구현체�
 이렇게 빈 검증기(Bean Valdiation)을 직접 사용하는 방법을 실습  
 스프링은 이미 개발자를 위한 빈 검증기를 스프링에 완전히 통합해둠ㅎ 
 
-## Bean Validation-프로젝트 준비 V3
+
+## Bean Valiation- 스프링 적용
+#### ValidationItemControllerV3 코드수정 
+#### 스프링 MVC는 어떻게 Bean Validator를 사용?
+스프링 부트가 spring-boot-starter-validation 라이브러리를 넣으면 자동으로 Bean Validator를 인지하고 스프링에 통합한다.  
+#### 스프링 부트는 자동으로 글로벌 Validator로 등록한다.
+LocalValidatorFactoryBean을 글로벌 Validator로 등록한다. 이 Validator는 @NotNull 같은 애노테이션을 보고 검증을 수행한다. 이렇게 글로벌 Validator가 적용되어 있기 때문에, @Valid,@Validated만 적용하면된다.  
+검증 오류가 발생하면,FieldError,ObjectError를 생성해서 BindingResult에 담아준다.  
+> 검증시 @Validated @Valid 둘다 사용가능하다.
+> javax.validation.@Valid 를 사용하려면 build.gradle 의존관계 추가가 필요하다. (이전에
+추가했다.)
+> implementation 'org.springframework.boot:spring-boot-starter-validation'
+> @Validated 는 스프링 전용 검증 애노테이션이고, @Valid 는 자바 표준 검증 애노테이션이다. 둘중
+아무거나 사용해도 동일하게 작동하지만, @Validated 는 내부에 groups 라는 기능을 포함하고 있다. 이
+부분은 조금 뒤에 다시 설명하겠다
+
+#### 검증 순서
+1. @ModelAttribute 각각의 필드에 타입 변환 시도
+  - 성공하면 다음으로
+  - 실패하면 typeMismath로 FieldError추가 
+2. Validator 적용
+
+#### 바인딩에 성공한 필드만 Bean Validation 적용
+BeanValidator는 바인딩에 실패한 필드는 BeanValidation을 적용하지 않는다.  
+생각해보면 타입 변환에 성공해서 바인딩에 성공한 필드여야 BeanValidation 적용이 의미 있다.  
+(일반 모델 객체에 바인딩 받는 값이 정상으로 들어와야 검증도 의미 있음)  
+@ModelAttribute-> 각각의 필드 타입 변환시도->변환에 성공한 필드만 BeanValidation 적용
+#### 예)
+* itemName에 문자 "A"입력->타입 변환 성공->itemName필드에 BeanValidation 적용
+* price에 문자 "A" 입력->"A"를 숫자 타입 변환 시도 실패-> typeMismatch FieldError 추가-> price필드는 BeanValidation 적용 X
