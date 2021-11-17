@@ -59,3 +59,5 @@ org.hibernate.validator 로 시작하면 하이버네이트 validator 구현체�
 #### 정리 
 이렇게 빈 검증기(Bean Valdiation)을 직접 사용하는 방법을 실습  
 스프링은 이미 개발자를 위한 빈 검증기를 스프링에 완전히 통합해둠ㅎ 
+
+## Bean Validation-프로젝트 준비 V3
