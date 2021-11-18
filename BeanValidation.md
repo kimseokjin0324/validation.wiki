@@ -90,3 +90,33 @@ BeanValidator는 바인딩에 실패한 필드는 BeanValidation을 적용하지
 #### 예)
 * itemName에 문자 "A"입력->타입 변환 성공->itemName필드에 BeanValidation 적용
 * price에 문자 "A" 입력->"A"를 숫자 타입 변환 시도 실패-> typeMismatch FieldError 추가-> price필드는 BeanValidation 적용 X
+
+### Bean Validation-에러코드
+Bean Validation이 기본으로 제공하는 오류 메시지를 좀 더 자세히 변경해 보자  
+Bean Validation을 적용하고 bindingResult에 등록된 검증 오류 코드를 보자  
+오류 코드가 애노테이션 이름으로 등록된다. (typeMismatch 와 유사하다)  
+NotBlank라는 오류 코드를 기반으로 MessageCodesResolver를 통해 다양한 메시지 코드가 순서대로 생성된다.  
+#### @NotBlank
+* NotBlank.item.itemName
+* NotBlank.itemName
+* NotBlank.java.lang.String
+* NotBlank
+
+#### @Range
+* Range.item.price
+* Range.price
+* Range.java.lang.Integer
+* Range
+
+#### 메세지 등록
+`errors.properties`
+> #Bean Validation 추가  
+> NotBlank={0} 공백X   
+> Range={0}, {2} ~ {1} 허용  
+> Max={0}, 최대 {1}  
+{0}은 필드명이고, {1},{2}..은 각 애노테이션 마다 다르다.
+
+#### Bean Validation 메시지 찾는 순서
+1. 생성된 메시지 코드 순서대로 messageSource에서 메세지 찾기
+2. 애노테이션의 message속성 사용-> @NotBlank(message="공백! {0}")
+3. 라이브러리가 제공하는 기본 값 사용-> 공백일 수 없습니다. 
