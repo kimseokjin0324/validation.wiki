@@ -150,6 +150,21 @@ quantity:@Max(9999) 제거
 등록시 화면이 넘어가지 않으면서 `'id': rejected value [null];`과 같은 오류가 발생한다.  
 등록시 id에 값이 없고 @NotNull id를 적용한 것 떄문에 검증에 실패하고 다시폼을 넘어오기 떄문이다.  
 등록 자체도 불가능하고 수량 제한도 걸지 못한다.  
-이 방법을 해결하기 위해서
 
 ## Bean Validation-groups
+동일한 모델 객체를 등록할 때와 수정할 때 각각 다르게 검증하는 방법
+### 방법 2가지
+* BeanValidation의 groups 기능을 사용한다.
+* Item을 직접 사용하지 않고, ItemSaveForm, ItemUpdateForm 같은 폼 전송을 위한 별도의 모델 객체를 만들어서 사용한다.
+### BeanValidation groups 기능 사용
+이런 문제를 해결하기 위해 Bean Validation은 groups라는 기능을 제공한다
+### groups 적용
+#### 저장용 groups와 수정용 groups를 인터페이스로 생성한후 Item객체에 적용을 시킨다. 
+#### ValidationItemControllerV3 - 저장 로직에 SaveCheck Groups 적용
+> ### 참고
+> @Valid에는 groups를 적용할 수 있는 기능이 없다. 따라서 groups를 사용하려면 @Validated를 사용해야한다.
+### 정리
+groups 기능을 사용해서 등록과 수정시에 각각 다르게 검증할 수 있다. 그러나 groups기능을 사용하니 Item은 물론이고 전반적으로 복잡도가 올라갔다.  
+사실 groups는 실무에서 사용하지 않고 등록용폼 객체와 수정용폼 객체를 분리해서 사용하는것을 주로 사용한다.
+
+## From전송 객체 분리
